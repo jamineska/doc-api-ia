@@ -47,11 +47,11 @@ En `POST`, `descripcion` es opcional: si se omite se guarda `"Sin descripción"`
   "descripcion": "Descripción del producto o servicio"
 }
 ```
+## CORS
+
+La configuración vive en `src/config/corsConfig.js` y se monta en `src/app.js` antes de los routers. Los orígenes permitidos se definen en `CORS_ORIGIN` dentro de `.env`, separados por comas (lista blanca, sin `*`). Las peticiones sin cabecera `Origin` (Postman, curl, servidor a servidor) se permiten; las de navegador solo si su origen está en la lista. Si `CORS_ORIGIN` está vacío, no se permite ningún origen cruzado.
+
 ## Endpoints disponibles (`http://localhost:<PORT>/api/v1`)
 
 * **Productos:** `GET /productos` | `GET /productos/:id` | `POST /productos` | `PUT /productos/:id` | `DELETE /productos/:id`
 * **Servicios:** `GET /servicios` | `GET /servicios/:id` | `POST /servicios` | `PUT /servicios/:id` | `DELETE /servicios/:id`
-
-## CORS
-
-La configuración vive en `src/config/corsConfig.js` y se monta en `src/app.js` antes de los routers. Los orígenes permitidos se definen en `CORS_ORIGIN` dentro de `.env`, separados por comas (lista blanca, sin `*`). Las peticiones sin cabecera `Origin` (Postman, curl, servidor a servidor) se permiten; las de navegador solo si su origen está en la lista. Si `CORS_ORIGIN` está vacío, no se permite ningún origen cruzado.
