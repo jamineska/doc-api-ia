@@ -4,6 +4,10 @@ import { servicioQueries } from "../bbdd/consultaServicios.js";
 
 export const servicioModel = {
     //getAllService
+    /**
+     * Consulta todos los servicios en PostgreSQL.
+     * @returns {Promise<Array<Object>>} Array de filas con los servicios.
+     */
     async findAllService () {
         try {
             const query = servicioQueries.getAllService;
@@ -17,6 +21,10 @@ export const servicioModel = {
     },
 
     //getAServiceById
+    /**
+     * Consulta un servicio por su ID.
+     * @returns {Promise<Array<Object>>} Array con el servicio encontrado.
+     */
     async  findServiceById() {
         try {
             const query = servicioQueries.getAServiceById;
@@ -30,6 +38,12 @@ export const servicioModel = {
     },
 
     //creatAService
+    /**
+     * Inserta un nuevo servicio.
+     * @param {string} nombre - Nombre del servicio.
+     * @param {string} descripcion - Descripción del servicio.
+     * @returns {Promise<Object>} Fila del servicio creado.
+     */
     async creatService (nombre, descripcion) {
         try {
             const query = servicioQueries.creatAService;
@@ -44,6 +58,12 @@ export const servicioModel = {
     },
 
     //updateAService
+    /**
+     * Actualiza un servicio existente.
+     * @param {string} nombre - Nuevo nombre.
+     * @param {string} descripcion - Nueva descripción.
+     * @returns {Promise<Object|null>} Fila actualizada o null si no existe.
+     */
     async updateById (nombre, descripcion) {
         try {
             const query = servicioQueries.updateAService;
@@ -58,6 +78,11 @@ export const servicioModel = {
     },
 
     //deleteAServiceById
+    /**
+     * Elimina un servicio por su ID.
+     * @param {number|string} id - ID del servicio.
+     * @returns {Promise<Object|null>} Fila eliminada o null si no existe.
+     */
     async deleteServiceById (id) {
         try {
             const query = servicioQueries.deleteAServiceById;

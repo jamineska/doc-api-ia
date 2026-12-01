@@ -1,5 +1,11 @@
 import { productModel } from "../models/productoModel.js";
 
+/**
+ * Obtiene todos los productos de la base de datos.
+ * @param {import('express').Request} req - Petición HTTP.
+ * @param {import('express').Response} resp - Respuesta HTTP.
+ * @returns {Promise<import('express').Response>} JSON con { ok, msg, data }.
+ */
 export const getAllProducts = async (req, resp) => {
     try {
         //llamada a bbdd
@@ -19,6 +25,12 @@ export const getAllProducts = async (req, resp) => {
 };
 
 
+/**
+ * Obtiene un producto por su ID.
+ * @param {import('express').Request} req - Petición HTTP (req.params.id).
+ * @param {import('express').Response} resp - Respuesta HTTP.
+ * @returns {Promise<import('express').Response>} JSON con el producto o 404 si no existe.
+ */
 export const getAProductById = async  (req, resp) => {
     try {
         const {id} = req.params; 
@@ -32,20 +44,27 @@ export const getAProductById = async  (req, resp) => {
             });
         }
         return resp.status(200).json ({
-            ok:true,
-            msg:'recibiendo un producto'
+            ok: true,
+            msg:'recibiendo un producto',
+            data: producto
         });
     }
     catch (error){
         //llamada a bbdd
         return resp.status(500).json ({
-            ok:false,
+            ok: false,
             msg: 'Error de servidor, póngase en contacto con el administrador...'
     
         });
     }    
 };
 
+/**
+ * Crea un producto con los datos del cuerpo de la petición.
+ * @param {import('express').Request} req - Petición HTTP (req.body: nombre, descripcion).
+ * @param {import('express').Response} resp - Respuesta HTTP.
+ * @returns {Promise<import('express').Response>} JSON con el producto creado (201) o error (400/500).
+ */
 export const creatAproduct = async (req, resp) => {
     try { 
         //{llama la bbdd y le solicita un producto para crear id}  
@@ -67,7 +86,7 @@ export const creatAproduct = async (req, resp) => {
     }catch (error){
         //llamada a bbdd
         console.log(error);
-        //'23505'error de duplicado en pgAdm.(https://www.postgresql.org/docs/current/errcodes-appendix.html). preguntar al profesor.
+        //'23505'error de duplicado en pgAdm.(https://www.postgresql.org/docs/current/errcodes-appendix.html).
         /*if (error.code === '23505') {*/
         return resp.status(500).json ({
             ok: false,
@@ -76,6 +95,12 @@ export const creatAproduct = async (req, resp) => {
     }
 };
 
+/**
+ * Actualiza un producto existente.
+ * @param {import('express').Request} req - Petición HTTP (req.params.id, req.body).
+ * @param {import('express').Response} resp - Respuesta HTTP.
+ * @returns {Promise<import('express').Response>} JSON con el producto actualizado o 404/500.
+ */
 export const updateProduct = async (req, resp)=> {
     try {
         //{id:1, nombre:'producto1', descripcion:'descripción de producto'}
@@ -105,6 +130,12 @@ export const updateProduct = async (req, resp)=> {
     }
 };
 
+/**
+ * Elimina un producto por su ID.
+ * @param {import('express').Request} req - Petición HTTP (req.params.id).
+ * @param {import('express').Response} resp - Respuesta HTTP.
+ * @returns {Promise<import('express').Response>} JSON con el producto eliminado o 404/500.
+ */
 export const deleteProductById = async (req, resp) => {
     try {        
         //{id:1, nombre:'producto1', descripcion:'descripción de producto'} 

@@ -4,6 +4,10 @@ import {pool} from "../config/pgConnect.js";
 
 export const productModel = {
     //getAllService
+    /**
+     * Consulta todos los productos en PostgreSQL.
+     * @returns {Promise<Array<Object>>} Array de filas con los productos.
+     */
     async findAllProducts () {
         try {
             const query = productosQueries.getAllProducts;
@@ -17,6 +21,11 @@ export const productModel = {
     },
 
     //getAServiceById
+    /**
+     * Consulta un producto por su ID.
+     * @param {number|string} id - ID del producto.
+     * @returns {Promise<Object|undefined>} Fila del producto o undefined si no existe.
+     */
     async  findProductById(id) {
         try {
             const query = productosQueries.getAProductsById;
@@ -30,6 +39,12 @@ export const productModel = {
     },
 
     //creatAService
+    /**
+     * Inserta un nuevo producto.
+     * @param {string} nombre - Nombre del producto.
+     * @param {string} descripcion - Descripción del producto.
+     * @returns {Promise<Object>} Fila del producto creado.
+     */
     async creatProduct (nombre, descripcion) {
         try {
             const query = productosQueries.creatAProducts;
@@ -44,6 +59,13 @@ export const productModel = {
     },
 
     //updateAService
+    /**
+     * Actualiza un producto existente.
+     * @param {number|string} id - ID del producto.
+     * @param {string} nombre - Nuevo nombre.
+     * @param {string} descripcion - Nueva descripción.
+     * @returns {Promise<Object|null>} Fila actualizada o null si no existe.
+     */
     async updateById (id, nombre, descripcion) {
         try {
             const query = productosQueries.updateAProducts;
@@ -58,6 +80,11 @@ export const productModel = {
     },
 
     //deleteAServiceById
+    /**
+     * Elimina un producto por su ID.
+     * @param {number|string} id - ID del producto.
+     * @returns {Promise<Object|null>} Fila eliminada o null si no existe.
+     */
     async deleteProductById (id) {
         try {
             const query = productosQueries.deleteAProductsById;

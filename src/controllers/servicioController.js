@@ -1,6 +1,12 @@
 import { servicioModel } from "../models/servicioModel.js";
 
 
+/**
+ * Obtiene todos los servicios de la base de datos.
+ * @param {import('express').Request} req - Petición HTTP.
+ * @param {import('express').Response} resp - Respuesta HTTP.
+ * @returns {Promise<import('express').Response>} JSON con { ok, msg, data }.
+ */
 export const getAllServices = async (req, resp) => {
     try {
         //llamada a bbdd
@@ -22,6 +28,12 @@ export const getAllServices = async (req, resp) => {
 };
 
 
+/**
+ * Obtiene un servicio por su ID.
+ * @param {import('express').Request} req - Petición HTTP (req.params.id).
+ * @param {import('express').Response} resp - Respuesta HTTP.
+ * @returns {Promise<import('express').Response>} JSON con el servicio o 404 si no existe.
+ */
 export const getAServiceById = async (req, resp) => {
     try {
        const {id} = req.params;
@@ -49,6 +61,12 @@ export const getAServiceById = async (req, resp) => {
     }
 };
 
+/**
+ * Crea un servicio con los datos del cuerpo de la petición.
+ * @param {import('express').Request} req - Petición HTTP (req.body: nombre, descripcion).
+ * @param {import('express').Response} resp - Respuesta HTTP.
+ * @returns {Promise<import('express').Response>} JSON con el servicio creado o error (400/500).
+ */
 export const creatAService = async (req, resp) => {
     try {      
          const { nombre, descripcion } = req.body;
@@ -60,7 +78,7 @@ export const creatAService = async (req, resp) => {
             });
         }
         const nuevoServicio = await servicioModel.creatService(nombre, descripcion);
-        return resp.status(200).json({
+        return resp.status(201).json({
             ok: true,
             msg: "creando un servicio...",
             data: nuevoServicio
@@ -75,6 +93,12 @@ export const creatAService = async (req, resp) => {
     }
 };
 
+/**
+ * Actualiza un servicio existente.
+ * @param {import('express').Request} req - Petición HTTP (req.params.id, req.body).
+ * @param {import('express').Response} resp - Respuesta HTTP.
+ * @returns {Promise<import('express').Response>} JSON con el servicio actualizado o 404/500.
+ */
 export const updateService = async (req, resp) => {
     try {
         //{id:1, nombre:'servicio1', descripcion:'descripción de servicio'}
@@ -111,6 +135,12 @@ export const updateService = async (req, resp) => {
     }
 };
 
+/**
+ * Elimina un servicio por su ID.
+ * @param {import('express').Request} req - Petición HTTP (req.params.id).
+ * @param {import('express').Response} resp - Respuesta HTTP.
+ * @returns {Promise<import('express').Response>} JSON con el servicio eliminado o 404/500.
+ */
 export const deleteServicioById = async (req, resp) => {
     try {
         //{id:1, nombre:'servicio1', descripcion:'descripción de servicio'}

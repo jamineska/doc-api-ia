@@ -7,7 +7,9 @@ export const pool = new Pool({
   host: process.env.HOST,
   database: process.env.DATABASE,
   password: process.env.PASSWORD,
-  port: process.env.DB_PORT // Puerto por defecto de PostgreSQL(docker)
+  port: process.env.DB_PORT, // Puerto por defecto de PostgreSQL(docker)
+  // SSL: obligatorio en Supabase/producción (DB_SSL=true); desactivado en local
+  ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false
 });
 
 /*

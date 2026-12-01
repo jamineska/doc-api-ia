@@ -22,12 +22,17 @@ git clone https://github.com/jamineska/api-postgred-sql
 PORT='el nuemro del puerto'
 API_KEY='la apikey de xxxx'
 USER = 'tu_usuario_postgres'
-HOST= 'localhost'
+HOST= 'http://localhost...'
 DATABASE= 'nombre_de_tu_bbdd'
 PASSWORD= 'tu_contraseña'
 DB_PORT= 'el nuemro del puerto'
+CORS_ORIGIN='http://localhost:<PORT>'
+API_URL='http://localhost:<PORT>/api/v1''
 
 ```
+
+> ⚠️ Los valores mostrados son marcadores de posición. Las credenciales reales (`USER`, `PASSWORD`) se definen únicamente en `.env`, que está excluido de git; la plantilla de variables está en `.env.template`.
+
 4. Arranca el servidor en modo desarrollo:
 ```bash
 npm run dev
@@ -44,3 +49,7 @@ npm run dev
 
 * **Productos:** `GET /productos` | `GET /productos/:id` | `POST /productos` | `PUT /productos/:id` | `DELETE /productos/:id`
 * **Servicios:** `GET /servicios` | `GET /servicios/:id` | `POST /servicios` | `PUT /servicios/:id` | `DELETE /servicios/:id`
+
+## CORS
+
+La configuración vive en `src/config/corsConfig.js` y se monta en `src/app.js` antes de los routers. Los orígenes permitidos se definen en `CORS_ORIGIN` dentro de `.env`, separados por comas (lista blanca, sin `*`). Las peticiones sin cabecera `Origin` (Postman, curl, servidor a servidor) se permiten; las de navegador solo si su origen está en la lista. Si `CORS_ORIGIN` está vacío, no se permite ningún origen cruzado.
