@@ -48,6 +48,20 @@ const options = {
                 },
                 ProductoInput: {
                     type: 'object',
+                    description: 'Cuerpo para crear un producto. La descripción es opcional.',
+                    required: ['nombre'],
+                    properties: {
+                        nombre: { type: 'string', example: 'Teclado' },
+                        descripcion: {
+                            type: 'string',
+                            example: 'Teclado mecánico USB',
+                            description: 'Opcional en POST; si se omite se guarda "Sin descripción".'
+                        }
+                    }
+                },
+                ProductoUpdate: {
+                    type: 'object',
+                    description: 'Cuerpo para actualizar un producto (nombre y descripción obligatorios).',
                     required: ['nombre', 'descripcion'],
                     properties: {
                         nombre: { type: 'string', example: 'Teclado' },
@@ -56,6 +70,20 @@ const options = {
                 },
                 ServicioInput: {
                     type: 'object',
+                    description: 'Cuerpo para crear un servicio. La descripción es opcional.',
+                    required: ['nombre'],
+                    properties: {
+                        nombre: { type: 'string', example: 'Mantenimiento' },
+                        descripcion: {
+                            type: 'string',
+                            example: 'Mantenimiento preventivo',
+                            description: 'Opcional en POST; si se omite se guarda "Sin descripción".'
+                        }
+                    }
+                },
+                ServicioUpdate: {
+                    type: 'object',
+                    description: 'Cuerpo para actualizar un servicio (nombre y descripción obligatorios).',
                     required: ['nombre', 'descripcion'],
                     properties: {
                         nombre: { type: 'string', example: 'Mantenimiento' },
@@ -72,7 +100,7 @@ const options = {
                                 type: 'object',
                                 properties: {
                                     ok: { type: 'boolean', example: false },
-                                    msg: { type: 'string', example: 'El nombre y la descripción son obligatorios...' }
+                                    msg: { type: 'string', example: 'El nombre es obligatorio...' }
                                 }
                             }
                         }

@@ -21,7 +21,7 @@ export const getAllServices = async (req, resp) => {
         console.log(error);
         //llamada a bbdd
         resp.status(500).json({
-            ok: true,
+            ok: false,
             msg: "Error de servidor, pongase en contacto con el administrador..."
         });
     }
@@ -37,7 +37,7 @@ export const getAllServices = async (req, resp) => {
 export const getAServiceById = async (req, resp) => {
     try {
        const {id} = req.params;
-        const servicio = await servicioModel.findServiceById(id);
+        const servicio = await servicioModel.findOneServiceById(id);
         //llama la bbdd y le solicita un servicio por id
         if (!servicio) {
             return resp.status(404).json({
@@ -51,11 +51,11 @@ export const getAServiceById = async (req, resp) => {
             msg: "recibiendo un servicio...",
             data: servicio
         });
-    } catch {
+    } catch (error) {
         console.log(error);
         //llamada a bbdd
         resp.status(500).json({
-            ok: true,
+            ok: false,
             msg: "Error de servidor, pongase en contacto con el admininstrador..."
         });
     }
@@ -63,7 +63,7 @@ export const getAServiceById = async (req, resp) => {
 
 /**
  * Crea un servicio con los datos del cuerpo de la petición.
- * @param {import('express').Request} req - Petición HTTP (req.body: nombre, descripcion).
+ * @param {import('express').Request} req - Petición HTTP (req.body: nombre obligatorio, descripcion opcional).
  * @param {import('express').Response} resp - Respuesta HTTP.
  * @returns {Promise<import('express').Response>} JSON con el servicio creado o error (400/500).
  */
@@ -71,10 +71,10 @@ export const creatAService = async (req, resp) => {
     try {      
          const { nombre, descripcion } = req.body;
 
-        if (!nombre || !descripcion) {
+        if (!nombre) {
             return resp.status(400).json({
                 ok: false,
-                msg: "El nombre y la descripción son obligatorios..."
+                msg: "El nombre es obligatorio..."
             });
         }
         const nuevoServicio = await servicioModel.creatService(nombre, descripcion);
@@ -83,11 +83,11 @@ export const creatAService = async (req, resp) => {
             msg: "creando un servicio...",
             data: nuevoServicio
         });
-    } catch {
+    } catch (error) {
         console.log(error);
             //llamada a bbdd
         resp.status(500).json({
-            ok: true,
+            ok: false,
             msg: "Error de servidor, pongase en contacto con el administrador..."
         });
     }
@@ -97,7 +97,7 @@ export const creatAService = async (req, resp) => {
  * Actualiza un servicio existente.
  * @param {import('express').Request} req - Petición HTTP (req.params.id, req.body).
  * @param {import('express').Response} resp - Respuesta HTTP.
- * @returns {Promise<import('express').Response>} JSON con el servicio actualizado o 404/500.
+ * @returns {Promise<import('express').Response>} JSON con el servicio actualizado o 400/404/500.
  */
 export const updateService = async (req, resp) => {
     try {
@@ -125,11 +125,11 @@ export const updateService = async (req, resp) => {
             data: servicioActualizado
         });
 
-    }catch {
+    }catch (error) {
         console.log(error);
         //llamada a bbdd
         resp.status(500).json({
-            ok: true,
+            ok: false,
             msg: "Error de servidor, pongase en contacto con el administrador..."
         });
     }
@@ -158,7 +158,7 @@ export const deleteServicioById = async (req, resp) => {
             msg: "Servicio eliminado correctamente...",
             data: servicioEliminado
         });
-    }catch {
+    }catch (error) {
         console.log(error);
         //llamada a bbdd
         resp.status(500).json({

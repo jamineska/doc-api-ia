@@ -27,7 +27,7 @@ DATABASE= 'nombre_de_tu_bbdd'
 PASSWORD= 'tu_contraseña'
 DB_PORT= 'el nuemro del puerto'
 CORS_ORIGIN='http://localhost:<PORT>'
-API_URL='http://localhost:<PORT>/api/v1''
+API_URL='http://localhost:<PORT>/api/v1'
 
 ```
 
@@ -38,6 +38,8 @@ API_URL='http://localhost:<PORT>/api/v1''
 npm run dev
 ```
 ### Ejemplo de petición (`POST / PUT`)
+
+En `POST`, `descripcion` es opcional: si se omite se guarda `"Sin descripción"`. En `PUT` ambos campos son obligatorios.
 
 ```json
 {

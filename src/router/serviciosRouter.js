@@ -82,8 +82,8 @@ routerServicios.get('/servicios/:id', getAServiceById)
  *           schema:
  *             $ref: '#/components/schemas/ServicioInput'
  *     responses:
- *       200:
- *         description: Servicio creado correctamente (el controlador actual responde 200)
+ *       201:
+ *         description: Servicio creado correctamente
  *         content:
  *           application/json:
  *             schema:
@@ -123,7 +123,7 @@ routerServicios.post('/servicios', creatAService)
  *       content:
  *         application/json:
  *           schema:
- *             $ref: '#/components/schemas/ServicioInput'
+ *             $ref: '#/components/schemas/ServicioUpdate'
  *     responses:
  *       200:
  *         description: Servicio actualizado
@@ -140,6 +140,8 @@ routerServicios.post('/servicios', creatAService)
  *                   example: Servicio actualizado correctamente...
  *                 data:
  *                   $ref: '#/components/schemas/Servicio'
+ *       400:
+ *         $ref: '#/components/responses/SolicitudInvalida'
  *       404:
  *         $ref: '#/components/responses/NoEncontrado'
  *       500:

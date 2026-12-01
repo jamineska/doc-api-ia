@@ -119,7 +119,7 @@ routerProductos.post('/productos', creatAproduct);
  *       content:
  *         application/json:
  *           schema:
- *             $ref: '#/components/schemas/ProductoInput'
+ *             $ref: '#/components/schemas/ProductoUpdate'
  *     responses:
  *       200:
  *         description: Producto actualizado
@@ -136,6 +136,8 @@ routerProductos.post('/productos', creatAproduct);
  *                   example: actualizando un producto...
  *                 data:
  *                   $ref: '#/components/schemas/Producto'
+ *       400:
+ *         $ref: '#/components/responses/SolicitudInvalida'
  *       404:
  *         $ref: '#/components/responses/NoEncontrado'
  *       500:

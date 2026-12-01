@@ -61,7 +61,7 @@ export const getAProductById = async  (req, resp) => {
 
 /**
  * Crea un producto con los datos del cuerpo de la petición.
- * @param {import('express').Request} req - Petición HTTP (req.body: nombre, descripcion).
+ * @param {import('express').Request} req - Petición HTTP (req.body: nombre obligatorio, descripcion opcional).
  * @param {import('express').Response} resp - Respuesta HTTP.
  * @returns {Promise<import('express').Response>} JSON con el producto creado (201) o error (400/500).
  */
@@ -70,10 +70,10 @@ export const creatAproduct = async (req, resp) => {
         //{llama la bbdd y le solicita un producto para crear id}  
         const { nombre, descripcion } = req.body;
 
-        if (!nombre || !descripcion) {
+        if (!nombre) {
             return resp.status(400).json({
                 ok: false,
-                msg: 'El nombre y la descripción son obligatorios...'
+                msg: 'El nombre es obligatorio...'
             });
         }        
        
@@ -99,7 +99,7 @@ export const creatAproduct = async (req, resp) => {
  * Actualiza un producto existente.
  * @param {import('express').Request} req - Petición HTTP (req.params.id, req.body).
  * @param {import('express').Response} resp - Respuesta HTTP.
- * @returns {Promise<import('express').Response>} JSON con el producto actualizado o 404/500.
+ * @returns {Promise<import('express').Response>} JSON con el producto actualizado o 400/404/500.
  */
 export const updateProduct = async (req, resp)=> {
     try {
@@ -107,6 +107,14 @@ export const updateProduct = async (req, resp)=> {
         const { id } = req.params;
         const { nombre, descripcion } = req.body; 
         //{llama la bbdd y le solicita un producto por id}        
+
+        if (!nombre || !descripcion) {
+            return resp.status(400).json({
+                ok: false,
+                msg: 'El nombre y la descripción son obligatorios...'
+            });
+        }
+
         const productoActualizado = await productModel.updateById(id, nombre, descripcion);
       
        

@@ -23,13 +23,14 @@ export const servicioModel = {
     //getAServiceById
     /**
      * Consulta un servicio por su ID.
-     * @returns {Promise<Array<Object>>} Array con el servicio encontrado.
+     * @param {number|string} id - ID del servicio.
+     * @returns {Promise<Object|null>} Fila del servicio o null si no existe.
      */
-    async  findServiceById() {
+    async  findOneServiceById(id) {
         try {
             const query = servicioQueries.getAServiceById;
-            const result = await pool.query (query);
-            return result.rows; // Devuelve un registro
+            const result = await pool.query (query, [id]);
+            return result.rows[0] || null; // Devuelve un registro o null si no existe
   
         } catch (error) {
             console.log(error)
@@ -60,14 +61,15 @@ export const servicioModel = {
     //updateAService
     /**
      * Actualiza un servicio existente.
+     * @param {number|string} id - ID del servicio a actualizar.
      * @param {string} nombre - Nuevo nombre.
      * @param {string} descripcion - Nueva descripción.
      * @returns {Promise<Object|null>} Fila actualizada o null si no existe.
      */
-    async updateById (nombre, descripcion) {
+    async updateById (id, nombre, descripcion) {
         try {
             const query = servicioQueries.updateAService;
-            const values = [nombre, descripcion];
+            const values = [nombre, descripcion, id];
             const result = await pool.query (query, values);
             return result.rows[0] || null; // Devuelve el registro cambiado o nulo si ya existe
   

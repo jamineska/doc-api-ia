@@ -5,7 +5,7 @@ export const productosQueries = {
                     WHERE id =$1`,
 
     creatAProducts: `INSERT INTO productos (nombre, descripcion)
-                    VALUES ($1, $2)
+                    VALUES ($1, COALESCE($2, 'Sin descripción'))
                     RETURNING*`,
 
     updateAProducts: `UPDATE productos
