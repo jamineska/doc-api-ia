@@ -2,9 +2,9 @@ import { productModel } from "../models/productoModel.js";
 
 /**
  * Obtiene todos los productos de la base de datos.
- * @param {import('express').Request} req - Petición HTTP.
- * @param {import('express').Response} resp - Respuesta HTTP.
- * @returns {Promise<import('express').Response>} JSON con { ok, msg, data }.
+ * @param {Object} req - Petición HTTP.
+ * @param {Object} resp - Respuesta HTTP.
+ * @returns {Promise<Object>} JSON con { ok, msg, data }.
  */
 export const getAllProducts = async (req, resp) => {
     try {
@@ -27,9 +27,9 @@ export const getAllProducts = async (req, resp) => {
 
 /**
  * Obtiene un producto por su ID.
- * @param {import('express').Request} req - Petición HTTP (req.params.id).
- * @param {import('express').Response} resp - Respuesta HTTP.
- * @returns {Promise<import('express').Response>} JSON con el producto o 404 si no existe.
+ * @param {Object} req - Petición HTTP (req.params.id).
+ * @param {Object} resp - Respuesta HTTP.
+ * @returns {Promise<Object>} JSON con el producto o 404 si no existe.
  */
 export const getAProductById = async  (req, resp) => {
     try {
@@ -61,9 +61,9 @@ export const getAProductById = async  (req, resp) => {
 
 /**
  * Crea un producto con los datos del cuerpo de la petición.
- * @param {import('express').Request} req - Petición HTTP (req.body: nombre obligatorio, descripcion opcional).
- * @param {import('express').Response} resp - Respuesta HTTP.
- * @returns {Promise<import('express').Response>} JSON con el producto creado (201) o error (400/500).
+ * @param {Object} req - Petición HTTP (req.body: nombre obligatorio, descripcion opcional).
+ * @param {Object} resp - Respuesta HTTP.
+ * @returns {Promise<Object>} JSON con el producto creado (201) o error (400/500).
  */
 export const creatAproduct = async (req, resp) => {
     try { 
@@ -97,9 +97,9 @@ export const creatAproduct = async (req, resp) => {
 
 /**
  * Actualiza un producto existente.
- * @param {import('express').Request} req - Petición HTTP (req.params.id, req.body).
- * @param {import('express').Response} resp - Respuesta HTTP.
- * @returns {Promise<import('express').Response>} JSON con el producto actualizado o 400/404/500.
+ * @param {Object} req - Petición HTTP (req.params.id, req.body).
+ * @param {Object} resp - Respuesta HTTP.
+ * @returns {Promise<Object>} JSON con el producto actualizado o 400/404/500.
  */
 export const updateProduct = async (req, resp)=> {
     try {
@@ -140,9 +140,9 @@ export const updateProduct = async (req, resp)=> {
 
 /**
  * Elimina un producto por su ID.
- * @param {import('express').Request} req - Petición HTTP (req.params.id).
- * @param {import('express').Response} resp - Respuesta HTTP.
- * @returns {Promise<import('express').Response>} JSON con el producto eliminado o 404/500.
+ * @param {Object} req - Petición HTTP (req.params.id).
+ * @param {Object} resp - Respuesta HTTP.
+ * @returns {Promise<Object>} JSON con el producto eliminado o 404/500.
  */
 export const deleteProductById = async (req, resp) => {
     try {        
