@@ -1,6 +1,6 @@
 # PRACTICA API
 
-API REST desarrollada con Node.js y Express, conectado a una base de datos relacional PostgreSQL (pg) bajo arquitetura modular (rutas, controladores y modelos) para la gestión CRUD completa de productos y servicios.
+API REST desarrollada con Node.js y Express, conectado a una base de datos relacional PostgreSQL (pg) bajo arquitetura modular (rutas, controladores, middlewares y modelos) para la gestión CRUD completa de productos y servicios.
 
 ## Puesta en marcha
 
@@ -19,7 +19,7 @@ git clone https://github.com/jamineska/api-postgred-sql
 
 ```javaScript
 
-PORT='el nuemro del puerto'
+PORT='el número del puerto'
 API_KEY='la apikey de xxxx'
 USER = 'tu_usuario_postgres'
 HOST= 'http://localhost...'
@@ -45,6 +45,25 @@ En `POST`, `descripcion` es opcional: si se omite se guarda `"Sin descripción"`
 {
   "nombre": "Ejemplo",
   "descripcion": "Descripción del producto o servicio"
+}
+```
+## Validaciones
+
+Los endpoints validan los parámetros de ruta (`:id`) y el cuerpo de la petición (`body`) mediante `express-validator` antes de pasar al controlador. La comprobación centralizada vive en `src/middlewares/validateInputs.js`. 
+
+Si alguna regla de validación falla, la API detiene la petición y responde con un estado **`400 Bad Request`** y el detalle de los campos afectados:
+
+```json
+{
+  "ok": false,
+  "error": {
+    "nombre": {
+      "type": "field",
+      "msg": "El nombre es obligatorio",
+      "path": "nombre",
+      "location": "body"
+    }
+  }
 }
 ```
 ## CORS

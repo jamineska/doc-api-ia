@@ -1,7 +1,11 @@
 import express from 'express';
+import { check, param } from "express-validator";
+import { validateInputs } from '../middlewares/validateInputs.js';
 import { creatAproduct, deleteProductById, getAllProducts, getAProductById, updateProduct } from '../controllers/productoController.js'
 
 const routerProductos = express.Router();
+
+
 
 /**
  * @swagger
@@ -64,7 +68,9 @@ routerProductos.get('/productos', getAllProducts);
  *       500:
  *         $ref: '#/components/responses/ErrorServidor'
  */
-routerProductos.get('/productos/:id', getAProductById);
+routerProductos.get('/productos/:id', [
+    param("id", "El ID del servicio debe ser un número entero").isInt(), validateInputs], getAProductById
+);
 
 /**
  * @swagger
@@ -99,7 +105,13 @@ routerProductos.get('/productos/:id', getAProductById);
  *       500:
  *         $ref: '#/components/responses/ErrorServidor'
  */
-routerProductos.post('/productos', creatAproduct);
+routerProductos.post('/productos', [
+    //nombre
+    check("nombre").not().isEmpty().withMessage("El nombre del servicio es obligatorio"), // o .notEmpty()
+    //descripcion
+    check("descripcion").not().isEmpty().withMessage("La descripcón del servicio es obligatoria"), // o .notEmpty()
+    validateInputs
+], creatAproduct);
 
 /**
  * @swagger
@@ -143,7 +155,13 @@ routerProductos.post('/productos', creatAproduct);
  *       500:
  *         $ref: '#/components/responses/ErrorServidor'
  */
-routerProductos.put('/productos/:id', updateProduct);
+routerProductos.put('/productos/:id', [
+    //nombre
+    check("nombre").not().isEmpty().withMessage("El nombre del servicio es obligatorio"), // o .notEmpty()
+    //descripcion
+    check("descripcion").not().isEmpty().withMessage("La descripción del servicio es obligatoria"), // o .notEmpty()
+    //id
+    param("id", "El ID del servicio debe ser un número entero").isInt(), validateInputs], updateProduct);
 
 /**
  * @swagger
@@ -179,7 +197,10 @@ routerProductos.put('/productos/:id', updateProduct);
  *       500:
  *         $ref: '#/components/responses/ErrorServidor'
  */
-routerProductos.delete('/productos/:id', deleteProductById);
+routerProductos.delete('/productos/:id', [
+//id
+    param("id", "El ID del servicio debe ser un número entero").isInt(), validateInputs], deleteProductById
+);
 
 export default routerProductos;
 

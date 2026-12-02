@@ -1,5 +1,9 @@
 import express from 'express';
+import { check, param } from "express-validator";
+import { validateInputs } from '../middlewares/validateInputs.js';
 import { creatAService, deleteServicioById, getAllServices, getAServiceById, updateService } from '../controllers/servicioController.js';
+
+
 const routerServicios = express.Router()
 
 /**
@@ -30,7 +34,9 @@ const routerServicios = express.Router()
  *         $ref: '#/components/responses/ErrorServidor'
  */
 //GET ALL SERVICES <urlBase>/api/v1/servicios
-routerServicios.get('/servicios', getAllServices) 
+routerServicios.get('/servicios', getAllServices);
+
+    
 
 /**
  * @swagger
@@ -67,7 +73,11 @@ routerServicios.get('/servicios', getAllServices)
  *         $ref: '#/components/responses/ErrorServidor'
  */
 //GET A SERVICE BY ID <urlBase>/api/v1/servicios
-routerServicios.get('/servicios/:id', getAServiceById)
+routerServicios.get('/servicios/:id', [
+    param("id", "El ID del servicio debe ser un número entero").isInt(), validateInputs], getAServiceById
+);
+
+
 
 /**
  * @swagger
@@ -103,7 +113,15 @@ routerServicios.get('/servicios/:id', getAServiceById)
  *         $ref: '#/components/responses/ErrorServidor'
  */
 //CREATE A SERVICE <urlBase>/api/v1/servicios
-routerServicios.post('/servicios', creatAService)
+routerServicios.post('/servicios', [
+    //nombre
+    check("nombre").not().isEmpty().withMessage("El nombre del servicio es obligatorio"), // o .notEmpty()
+    //descripcion
+    check("descripcion").not().isEmpty().withMessage("la descripción del servicio es obligatoria"), // o .notEmpty()
+    validateInputs], creatAService
+);
+
+
 
 /**
  * @swagger
@@ -148,7 +166,17 @@ routerServicios.post('/servicios', creatAService)
  *         $ref: '#/components/responses/ErrorServidor'
  */
 //UPDATE A SERVICE BY ID <urlBase>/api/v1/servicios
-routerServicios.put('/servicios/:id', updateService)
+routerServicios.put('/servicios/:id', [
+    //nombre
+    check("nombre").not().isEmpty().withMessage("El nombre del servicio es obligatorio"), // o .notEmpty()
+    //descripcion
+    check("descripcion").not().isEmpty().withMessage("La descripción del servicio es obligatoria"), // o .notEmpty()
+    //id
+    param("id", "El ID del servicio debe ser un número entero").isInt(), 
+    validateInputs], updateService
+);
+
+
 
 /**
  * @swagger
@@ -185,7 +213,11 @@ routerServicios.put('/servicios/:id', updateService)
  *         $ref: '#/components/responses/ErrorServidor'
  */
 //ELIMINAR A SERVICE BY ID <urlBase>/api/v1/servicios
-routerServicios.delete('/servicios/:id', deleteServicioById)
+routerServicios.delete('/servicios/:id', [
+    //id
+    param("id", "El ID del servicio debe ser un número entero").isInt(),
+    validateInputs], deleteServicioById
+);
 
 
 
