@@ -3,7 +3,7 @@ import {pool} from "../config/pgConnect.js";
 
 
 export const productModel = {
-    //getAllService
+    //getAllProducts
     /**
      * Consulta todos los productos en PostgreSQL.
      * @returns {Promise<Array<Object>>} Array de filas con los productos.
@@ -20,7 +20,7 @@ export const productModel = {
         }
     },
 
-    //getAServiceById
+    //getAProductById
     /**
      * Consulta un producto por su ID.
      * @param {number|string} id - ID del producto.
@@ -38,7 +38,7 @@ export const productModel = {
         }
     },
 
-    //creatAService
+    //creatAProduct
     /**
      * Inserta un nuevo producto.
      * @param {string} nombre - Nombre del producto.
@@ -58,7 +58,7 @@ export const productModel = {
         }
     },
 
-    //updateAService
+    //updateAProduct
     /**
      * Actualiza un producto existente.
      * @param {number|string} id - ID del producto.
@@ -79,7 +79,7 @@ export const productModel = {
         }
     },
 
-    //deleteAServiceById
+    //deleteAProductById
     /**
      * Elimina un producto por su ID.
      * @param {number|string} id - ID del producto.
