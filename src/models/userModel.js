@@ -4,7 +4,7 @@ import { userQueries } from "../bbdd/consultasUser.js";
 
 export const userModel = {
     // obtener todos los usuarios
-    async findAllUser () {
+    async findAllUsers () {
         try {
         const query = userQueries.getAllUsers;
         const result = await pool.query (query);
