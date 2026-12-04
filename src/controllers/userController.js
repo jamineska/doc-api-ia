@@ -1,6 +1,14 @@
 import bcrypt from "bcryptjs";
 import { userModel } from "../models/userModel.js";
 
+//para la cookie del token
+const cookieOptions = {
+    httpOnly: true, // Evita que JavaScript del navegador lea la cookie (seguridad XSS)
+    secure: process.env.NODE_ENV === "production", // Solo HTTPS en producción, funciona en local
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    maxAge: 60 * 60 * 1000 // 1 hora en milisegundos;
+};
+
 export const getAllUsers = async (req, resp) => {
     try {
         //llamada a bbdd
@@ -16,41 +24,12 @@ export const getAllUsers = async (req, resp) => {
         //llamada a bbdd
         resp.status(500).json({
             ok: false,
-            msg: "Error de servidor, pongase en contacto con el administrador..."
+            msg: "Error de servidor, pongase en contacto con el administrador...",
+            date: Date.now().toString()
         });
     }
 };
 
-
-export const getUserById = async (req, resp) => {
-    try {
-        //llamada a bbdd
-        const { id } = req.params;
-        const usuario = await userModel.findUserById(id);
-
-        if (!usuario) {
-            return resp.status(404).json({
-                ok: false,
-                msg: "Usuario no encontrado"
-            });
-        }
-
-        resp.status(200).json({
-            ok: true,
-            msg: "Recibiendo usuario...",
-            data: usuario
-        });
-
-        //throw: error
-    } catch (error) {
-        console.log(error);
-        //llamada a bbdd
-        resp.status(500).json({
-            ok: false,
-            msg: "Error de servidor, pongase en contacto con el administrador..."
-        });
-    }
-};
 
 export const createUser = async (req, resp) => {
     try {
@@ -77,7 +56,15 @@ export const createUser = async (req, resp) => {
             role: role || 'user'
         });
 
-         resp.status(201).json({
+        // Generar JWT
+        const payload = { uid: usuario.uid, role: usuario.role };
+        const token = jwt.sign(payload, process.env.SECRET_KEY, { expiresIn: "1h" });
+
+        // Almacenar token en las cookies
+        resp.cookie("token", token, cookieOptions);
+
+
+        resp.status(201).json({
             ok: true,
             msg: "Usuario creado...",
             data: creado
@@ -86,12 +73,124 @@ export const createUser = async (req, resp) => {
         console.log(error);
         resp.status(500).json({
             ok: false,
-            msg: "Error de servidor, póngase en contacto con el administrador..."
+            msg: "Error de servidor, póngase en contacto con el administrador...",
+            date: Date.now().toString()
         });
     }
         
 };
 
+
+
+// Login y Logout va a utilizar la referencia del email (model)
+// Iniciar sesión + generar token + guardar en cookie
+export const loginUser = async (req, resp) => {
+    try {
+        const { email, password } = req.body;
+
+        // 1. Verificar si existe el usuario
+        const usuario = await userModel.findUserByEmail(email);
+        if (!usuario) {
+            return resp.status(400).json({
+                ok: false,
+                msg: "Credenciales incorrectas"
+            });
+        }
+
+        // 2. Comparar contraseña enviada con el hash de PostgreSQL
+        const validPassword = await bcrypt.compare(password, usuario.password);
+        if (!validPassword) {
+            return resp.status(400).json({
+                ok: false,
+                msg: "Credenciales incorrectas"
+            });
+        }
+
+        // 3. Generar JWT
+        const payload = { uid: usuario.uid, role: usuario.role };
+        const token = jwt.sign(payload, process.env.SECRET_KEY, { expiresIn: "1h" });
+
+        // 4. Almacenar token en las cookies
+        resp.cookie("token", token, cookieOptions);
+
+        // Quitar password antes de devolver los datos al cliente
+        const { password: _, ...usuarioSinPassword } = usuario;
+
+        resp.status(200).json({
+            ok: true,
+            msg: "Inicio de sesión exitoso",
+            data: usuarioSinPassword
+        });
+    } catch (error) {
+        console.log(error);
+        resp.status(500).json({
+            ok: false,
+            msg: "Error de servidor, póngase en contacto con el administrador...",
+            date: Date.now().toString()
+        });
+    }
+};
+
+
+
+// Cerrar sesión (elimina la cookie)
+export const logoutUser = (req, resp) => {
+    resp.clearCookie("token", {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax"
+    });
+
+    resp.status(200).json({
+        ok: true,
+        msg: "Sesión cerrada correctamente"
+    });
+};
+
+
+// Renovar token y cookie
+export const renewToken = (req, resp) => {
+    const payload = { uid: req.uid, role: req.role };
+    const token = jwt.sign(payload, process.env.SECRET_KEY, { expiresIn: "1h" });
+
+    resp.cookie("token", token, cookieOptions);
+
+    resp.status(200).json({
+        ok: true,
+        msg: "Token renovado",
+        uid: req.uid,
+        role: req.role,
+        token
+    });
+};
+
+
+
+export const getUserProfile = async (req, resp) => {
+    try {
+        // Usamos req.uid que viene del token validado en validateJWT
+        const usuario = await userModel.findUserById(req.uid);
+
+        if (!usuario) {
+            return resp.status(404).json({
+                ok: false,
+                msg: "Usuario no encontrado"
+            });
+        }
+
+        resp.status(200).json({
+            ok: true,
+            msg: "Perfil de usuario...",
+            data: usuario
+        });
+    } catch (error) {
+        console.log(error);
+        resp.status(500).json({
+            ok: false,
+            msg: "Error de servidor, póngase en contacto con el administrador..."
+        });
+    }
+};
 
 
 export const getUserByEmail = async (req, resp) => {
@@ -118,19 +217,53 @@ export const getUserByEmail = async (req, resp) => {
         console.log(error);
         resp.status(500).json({
             ok: false,
-            msg: "Error de servidor, póngase en contacto con el administrador..."
+            msg: "Error de servidor, póngase en contacto con el administrador...",
+            date: Date.now().toString()
         });
     }
 };
 
 
+export const getUserById = async (req, resp) => {
+    try {
+        //llamada a bbdd
+        const { uid } = req.params;
+        const usuario = await userModel.findUserById(uid);
+
+        if (!usuario) {
+            return resp.status(404).json({
+                ok: false,
+                msg: "Usuario no encontrado"
+            });
+        }
+
+        resp.status(200).json({
+            ok: true,
+            msg: "Recibiendo usuario...",
+            data: usuario
+        });
+
+        //throw: error
+    } catch (error) {
+        console.log(error);
+        //llamada a bbdd
+        resp.status(500).json({
+            ok: false,
+            msg: "Error de servidor, pongase en contacto con el administrador...",
+            date: Date.now().toString()
+        });
+    }
+};
+
+
+
 export const updateUser = async (req, resp) => {
     try {
-        const { id } = req.params;
+        const { uid } = req.params;
         const { name, email, role } = req.body;
 
         //llamada a bbdd
-        const actualizado = await userModel.changeUser({id, name, email, role});
+        const actualizado = await userModel.changeUser({uid, name, email, role});
 
         if (!actualizado) {
             return resp.status(404).json({
@@ -150,7 +283,8 @@ export const updateUser = async (req, resp) => {
         //llamada a bbdd
         resp.status(500).json({
             ok: false,
-            msg: "Error de servidor, pongase en contacto con el administrador..."
+            msg: "Error de servidor, pongase en contacto con el administrador...",
+            date: Date.now().toString()
         });
     }
 };
@@ -159,8 +293,8 @@ export const updateUser = async (req, resp) => {
 export const deleteUserById = async (req, resp) => {
     try {
         //llamada a bbdd
-        const { id } = req.params;
-        const eliminado = await userModel.deleteUser(id);
+        const { uid } = req.params;
+        const eliminado = await userModel.deleteUser(uid);
 
         if (!eliminado) {
             return resp.status(404).json({
@@ -179,7 +313,8 @@ export const deleteUserById = async (req, resp) => {
         //llamada a bbdd
         resp.status(500).json({
             ok: false,
-            msg: "Error de servidor, pongase en contacto con el administrador..."
+            msg: "Error de servidor, pongase en contacto con el administrador...",
+            date: Date.now().toString()
         });
     }
 };

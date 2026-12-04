@@ -30,5 +30,7 @@ export const corsOptions = {
     },
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
-    optionsSuccessStatus: 204
+    optionsSuccessStatus: 204,
+    credentials: true // <-- PARA PERMITIR COOKIES
 };
+ 

@@ -1,6 +1,8 @@
 import express from 'express';
 import { check, param } from "express-validator";
 import { validateInputs } from '../middlewares/validateInputs.js';
+import { validateJWT } from '../middlewares/validateJwt.js';
+import { isAdminRole } from '../middlewares/isAdminRole.js';
 import { creatAService, deleteServicioById, getAllServices, getAServiceById, updateService } from '../controllers/servicioController.js';
 
 
@@ -114,6 +116,7 @@ routerServicios.get('/servicios/:id', [
  */
 //CREATE A SERVICE <urlBase>/api/v1/servicios
 routerServicios.post('/servicios', [
+    validateJWT,
     //nombre
     check("nombre").not().isEmpty().withMessage("El nombre del servicio es obligatorio"), // o .notEmpty()
     //descripcion
@@ -167,6 +170,7 @@ routerServicios.post('/servicios', [
  */
 //UPDATE A SERVICE BY ID <urlBase>/api/v1/servicios
 routerServicios.put('/servicios/:id', [
+    validateJWT,
     //nombre
     check("nombre").not().isEmpty().withMessage("El nombre del servicio es obligatorio"), // o .notEmpty()
     //descripcion
@@ -214,6 +218,8 @@ routerServicios.put('/servicios/:id', [
  */
 //ELIMINAR A SERVICE BY ID <urlBase>/api/v1/servicios
 routerServicios.delete('/servicios/:id', [
+    validateJWT,
+    isAdminRole,
     //id
     param("id", "El ID del servicio debe ser un número entero").isInt(),
     validateInputs], deleteServicioById
@@ -221,4 +227,4 @@ routerServicios.delete('/servicios/:id', [
 
 
 
-export default routerServicios
+export default routerServicios;

@@ -1,7 +1,10 @@
 import express from 'express';
 import { check, param } from "express-validator";
 import { validateInputs } from '../middlewares/validateInputs.js';
+import { validateJWT } from '../middlewares/validateJwt.js';
+import { isAdminRole } from '../middlewares/isAdminRole.js';
 import { creatAproduct, deleteProductById, getAllProducts, getAProductById, updateProduct } from '../controllers/productoController.js'
+
 
 const routerProductos = express.Router();
 
@@ -69,8 +72,8 @@ routerProductos.get('/productos', getAllProducts);
  *         $ref: '#/components/responses/ErrorServidor'
  */
 routerProductos.get('/productos/:id', [
-    param("id", "El ID del servicio debe ser un número entero").isInt(), validateInputs], getAProductById
-);
+    param("id", "El ID del servicio debe ser un número entero").isInt(), validateInputs
+], getAProductById);
 
 /**
  * @swagger
@@ -106,6 +109,7 @@ routerProductos.get('/productos/:id', [
  *         $ref: '#/components/responses/ErrorServidor'
  */
 routerProductos.post('/productos', [
+    validateJWT,
     //nombre
     check("nombre").not().isEmpty().withMessage("El nombre del servicio es obligatorio"), // o .notEmpty()
     //descripcion
@@ -156,12 +160,14 @@ routerProductos.post('/productos', [
  *         $ref: '#/components/responses/ErrorServidor'
  */
 routerProductos.put('/productos/:id', [
+    validateJWT,
     //nombre
     check("nombre").not().isEmpty().withMessage("El nombre del servicio es obligatorio"), // o .notEmpty()
     //descripcion
     check("descripcion").not().isEmpty().withMessage("La descripción del servicio es obligatoria"), // o .notEmpty()
     //id
-    param("id", "El ID del servicio debe ser un número entero").isInt(), validateInputs], updateProduct);
+    param("id", "El ID del servicio debe ser un número entero").isInt(), validateInputs
+], updateProduct);
 
 /**
  * @swagger
@@ -198,9 +204,11 @@ routerProductos.put('/productos/:id', [
  *         $ref: '#/components/responses/ErrorServidor'
  */
 routerProductos.delete('/productos/:id', [
+    validateJWT,
+    isAdminRole,
 //id
-    param("id", "El ID del servicio debe ser un número entero").isInt(), validateInputs], deleteProductById
-);
+    param("id", "El ID del servicio debe ser un número entero").isInt(), validateInputs
+], deleteProductById);
 
 export default routerProductos;
 
