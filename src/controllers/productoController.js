@@ -148,30 +148,42 @@ export const creatAproduct = async (req, resp) => {
  */
 export const updateProduct = async (req, resp)=> {
     try {
-        //{id:1, nombre:'producto1', descripcion:'descripción de producto'}
+        //{id:1, nombre:'producto1', descripcion:'descripción de producto', precio: 10.50, categoria: 'General'}
         const { id } = req.params;
         const { nombre, descripcion, precio, categoria } = req.body; 
-        //{llama la bbdd y le solicita un producto por id}        
 
-        if (!nombre || !descripcion) {
-            return resp.status(400).json({
-                ok: false,
-                msg: 'El nombre y la descripción son obligatorios...'
-            });
-        }
-
-        const productoActualizado = await productModel.updateById(id, nombre, descripcion, precio, categoria);
-      
+        // 1. Buscamos primero si el producto existe en la BBDD (para no subir fotos si el ID no existe y para conservar su precio/categoría si no se envían)
+        const existeProducto = await productModel.findProductById(id);     
        
-        if (!productoActualizado) {
+        if (!existeProducto) {
             return resp.status(404).json({
                 ok: false,
-                msg: 'El producto no existe...',
+                msg: 'Producto no encontrado...',
             });
         }
+
+        // 2. Si el usuario adjuntó una imagen nueva en form-data, la subimos a Supabase Storage
+        let imagen_url = null;
+        if (req.file) {
+            imagen_url = await uploadToSupabase(req.file);
+        }
+
+        // 3. Convertimos el precio a número (en form-data llega como texto) o conservamos el anterior
+        const precioNumerico = precio !== undefined ? parseFloat(precio) : existeProducto.precio;
+
+        // 4. Actualizamos el registro en PostgreSQL (si imagen_url es null, SQL conserva la imagen anterior con COALESCE)
+        const productoActualizado= await productModel.updateProduct(
+            id,
+            nombre,
+            descripcion,
+            precioNumerico,
+            categoria || existeProducto.categoria,
+            imagen_url
+        );
+
         return resp.status(200).json({
             ok: true,
-            msg:'actualizando un producto...',
+            msg:'Producto actualizado...',
             data: productoActualizado
         });
     }catch(error){
@@ -194,19 +206,25 @@ export const deleteProductById = async (req, resp) => {
         //{id:1, nombre:'producto1', descripcion:'descripción de producto'} 
         //{llama la bbdd y le solicita un producto por id}  
         const {id} = req.params;
-        const productoEliminado = await productModel.deleteProductById(id);
-        
-        if (!productoEliminado) {
+        const deleteProduct = await productModel.deleteProductById(id);
+
+        if (!deleteProduct) {
             return resp.status(404).json({
                 ok: false,
-                msg: 'El producto no existe...'
+                msg: "Error, producto no encontrado"
             });
+        }
+        
+        // Si tenía imagen en Supabase, la borramos del bucket para no dejar basura
+        if (deleteProduct.imagen_url) {
+            const fileName = deleteProduct.imagen_url.split('/').pop();
+            await supabase.storage.from('productos').remove([fileName]);
         }
 
         return resp.status(200).json ({
             ok: true,
-            msg: 'eliminando un producto...',
-            data: productoEliminado
+            msg: 'Producto eliminado...',
+            data: deleteProduct
         });
     }
     catch (error){
