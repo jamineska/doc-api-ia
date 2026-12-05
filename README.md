@@ -19,8 +19,8 @@ git clone https://github.com/jamineska/api-postgred-sql
 
 ```javaScript
 
-PORT='el número del puerto'
-API_KEY='la apikey de xxxx'
+PORT= 'el número del puerto'
+API_KEY= 'la apikey de xxxx'
 USER = 'tu_usuario_postgres'
 HOST= 'http://localhost...'
 DATABASE= 'nombre_de_tu_bbdd'
@@ -29,6 +29,8 @@ DB_PORT= 'el número del puerto'
 CORS_ORIGIN='http://localhost:<PORT>'
 API_URL='http://localhost:<PORT>/api/v1'
 SECRET_KEY= 'para tokens'
+SUPABASE_URL= 'https://supabase.co'
+SUPABASE_SERVICE_ROLE_KEY= 'clave'
 
 ```
 

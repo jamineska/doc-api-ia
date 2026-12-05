@@ -17,7 +17,7 @@ const upload = multer({
     limits: { fileSize: 5 * 1024 * 1024 } // Máximo 5MB
 });
 
-export const uploadProductImage = (req, res, next) => {
+export const uploadProductImg = (req, res, next) => {
     upload.single('imagen')(req, res, (err) => {
         if (err) {
             return res.status(400).json({
