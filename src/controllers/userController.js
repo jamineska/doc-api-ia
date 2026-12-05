@@ -1,3 +1,4 @@
+import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import { userModel } from "../models/userModel.js";
 
@@ -15,7 +16,7 @@ export const getAllUsers = async (req, resp) => {
         const usuarios = await userModel.findAllUsers();
         resp.status(200).json({
             ok: true,
-            msg: "recibiendo usuarios...",
+            msg: "Usuarios recibidos...",
             data: usuarios
         });
         //throw: error
@@ -57,7 +58,7 @@ export const createUser = async (req, resp) => {
         });
 
         // Generar JWT
-        const payload = { uid: usuario.uid, role: usuario.role };
+        const payload = { uid: creado.id, role: creado.role };
         const token = jwt.sign(payload, process.env.SECRET_KEY, { expiresIn: "1h" });
 
         // Almacenar token en las cookies
@@ -66,7 +67,7 @@ export const createUser = async (req, resp) => {
 
         resp.status(201).json({
             ok: true,
-            msg: "Usuario creado...",
+            msg: "Usuario registrado correctamente...",
             data: creado
         });
     } catch (error) {
@@ -107,7 +108,7 @@ export const loginUser = async (req, resp) => {
         }
 
         // 3. Generar JWT
-        const payload = { uid: usuario.uid, role: usuario.role };
+        const payload = { uid: usuario.id, role: usuario.role };
         const token = jwt.sign(payload, process.env.SECRET_KEY, { expiresIn: "1h" });
 
         // 4. Almacenar token en las cookies
@@ -157,7 +158,7 @@ export const renewToken = (req, resp) => {
 
     resp.status(200).json({
         ok: true,
-        msg: "Token renovado",
+        msg: "Nuevo Token",
         uid: req.uid,
         role: req.role,
         token
@@ -210,7 +211,7 @@ export const getUserByEmail = async (req, resp) => {
 
         resp.status(200).json({
             ok: true,
-            msg: "Recibiendo usuario por email...",
+            msg: "Usuario recibido por email...",
             data: usuarioSinPassword
         });
     } catch (error) {
@@ -227,8 +228,8 @@ export const getUserByEmail = async (req, resp) => {
 export const getUserById = async (req, resp) => {
     try {
         //llamada a bbdd
-        const { uid } = req.params;
-        const usuario = await userModel.findUserById(uid);
+        const { id } = req.params;
+        const usuario = await userModel.findUserById(id);
 
         if (!usuario) {
             return resp.status(404).json({
@@ -239,7 +240,7 @@ export const getUserById = async (req, resp) => {
 
         resp.status(200).json({
             ok: true,
-            msg: "Recibiendo usuario...",
+            msg: "Usuario recibido...",
             data: usuario
         });
 
@@ -259,11 +260,11 @@ export const getUserById = async (req, resp) => {
 
 export const updateUser = async (req, resp) => {
     try {
-        const { uid } = req.params;
+        const { id } = req.params;
         const { name, email, role } = req.body;
 
         //llamada a bbdd
-        const actualizado = await userModel.changeUser({uid, name, email, role});
+        const actualizado = await userModel.changeUser({id, name, email, role});
 
         if (!actualizado) {
             return resp.status(404).json({
@@ -274,7 +275,7 @@ export const updateUser = async (req, resp) => {
 
         resp.status(200).json({
             ok: true,
-            msg: "Actulizado usuario...",
+            msg: "Usuario actualizado...",
             data: actualizado
         });
         //throw: error
@@ -293,8 +294,8 @@ export const updateUser = async (req, resp) => {
 export const deleteUserById = async (req, resp) => {
     try {
         //llamada a bbdd
-        const { uid } = req.params;
-        const eliminado = await userModel.deleteUser(uid);
+        const { id } = req.params;
+        const eliminado = await userModel.deleteUser(id);
 
         if (!eliminado) {
             return resp.status(404).json({
@@ -304,7 +305,7 @@ export const deleteUserById = async (req, resp) => {
         }
         resp.status(200).json({
             ok: true,
-            msg: "Eliminado usuario...",
+            msg: "Usuario eliminado...",
             data: eliminado
         });
         //throw: error

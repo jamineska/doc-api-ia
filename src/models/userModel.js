@@ -33,10 +33,10 @@ export const userModel = {
     },
 
     // buscar usuario por id
-    async findUserById (uid) {
+    async findUserById (id) {
         try {
         const query = userQueries.getUserById;
-        const result = await pool.query (query,[uid]);
+        const result = await pool.query (query,[id]);
         return result.rows[0];
 
         } catch (error) {
@@ -62,10 +62,11 @@ export const userModel = {
 
 
     // actualizar usuario
-    async changeUser ({uid, name, email, role}) {
+    async changeUser ({id, name, email, role}) {
         try {
         const query = userQueries.updateUser;
-        const parametros = [name, email, role, uid]; 
+        // Posición 0 ($1) = id, Posición 1 ($2) = name, Posición 2 ($3) = email, Posición 3 ($4) = role
+        const parametros = [id, name, email, role]; 
         const result = await pool.query (query, parametros);
         return result.rows[0];
 
@@ -77,10 +78,10 @@ export const userModel = {
     },
 
     // deleteUserById
-    async deleteUser ({uid}) {
+    async deleteUser (id) {
         try {
         const query = userQueries.deleteUserById;
-        const result = await pool.query (query,[uid]);
+        const result = await pool.query (query,[id]);
         return result.rows[0];
 
         } catch (error) {

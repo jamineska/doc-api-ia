@@ -53,16 +53,16 @@ router.get('/email/:email', [
 
 
 // Obtener usuario por ID
-router.get('/:uid', [
-    param('uid', 'El UID debe ser un número entero válido').isInt(),
+router.get('/:id', [
+    param('id', 'El ID debe ser un número entero válido').isInt(),
     validateInputs
 ], getUserById);
 
 
 
 // Actualizar un usuario
-router.put('/:uid', [
-    param('uid', 'El UID debe ser un número entero válido').isInt(),
+router.put('/:id', [
+    param('id', 'El ID debe ser un número entero válido').isInt(),
     check('name', 'El nombre es obligatorio').trim().notEmpty(),
     check('email', 'Debe ser un correo electrónico válido').isEmail().normalizeEmail(),
     check('role', 'El rol no es válido').optional().isIn(['user', 'admin']),
@@ -72,8 +72,8 @@ router.put('/:uid', [
 
 
 // Eliminar un usuario
-router.delete('/:uid', [
-    param('uid', 'El UID debe ser un número entero válido').isInt(),
+router.delete('/:id', [
+    param('id', 'El ID debe ser un número entero válido').isInt(),
     validateInputs
 ], deleteUserById);
 
