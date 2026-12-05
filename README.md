@@ -25,9 +25,10 @@ USER = 'tu_usuario_postgres'
 HOST= 'http://localhost...'
 DATABASE= 'nombre_de_tu_bbdd'
 PASSWORD= 'tu_contraseña'
-DB_PORT= 'el nuemro del puerto'
+DB_PORT= 'el número del puerto'
 CORS_ORIGIN='http://localhost:<PORT>'
 API_URL='http://localhost:<PORT>/api/v1'
+SECRET_KEY= 'para tokens'
 
 ```
 

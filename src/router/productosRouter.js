@@ -3,6 +3,7 @@ import { check, param } from "express-validator";
 import { validateInputs } from '../middlewares/validateInputs.js';
 import { validateJWT } from '../middlewares/validateJwt.js';
 import { isAdminRole } from '../middlewares/isAdminRole.js';
+import { uploadProductImg} from '../middlewares/uploadImg.js';
 import { creatAproduct, deleteProductById, getAllProducts, getAProductById, updateProduct } from '../controllers/productoController.js'
 
 
@@ -109,7 +110,7 @@ routerProductos.get('/productos/:id', [
  *         $ref: '#/components/responses/ErrorServidor'
  */
 routerProductos.post('/productos', [
-    validateJWT,
+    validateJWT, uploadProductImg,
     //nombre
     check("nombre").not().isEmpty().withMessage("El nombre del servicio es obligatorio"), // o .notEmpty()
     //descripcion
@@ -160,7 +161,7 @@ routerProductos.post('/productos', [
  *         $ref: '#/components/responses/ErrorServidor'
  */
 routerProductos.put('/productos/:id', [
-    validateJWT,
+    validateJWT, uploadProductImg,
     //nombre
     check("nombre").not().isEmpty().withMessage("El nombre del servicio es obligatorio"), // o .notEmpty()
     //descripcion
@@ -211,5 +212,3 @@ routerProductos.delete('/productos/:id', [
 ], deleteProductById);
 
 export default routerProductos;
-
-

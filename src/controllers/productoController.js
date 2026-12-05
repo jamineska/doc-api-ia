@@ -1,4 +1,28 @@
 import { productModel } from "../models/productoModel.js";
+import { supabase } from "../config/supabaseConfig.js"
+
+
+// Función auxiliar para subir imagen a Supabase Storage
+const uploadToSupabase = async (file) => {
+    const fileExt = file.originalname.split('.').pop();
+    const fileName = `${Date.now()}-${Math.round(Math.random() * 1e9)}.${fileExt}`;
+
+    const { error } = await supabase.storage
+        .from('productos')
+        .upload(fileName, file.buffer, {
+            contentType: file.mimetype,
+            upsert: false
+        });
+
+    if (error) throw new Error(`Error subiendo imagen a Supabase: ${error.message}`);
+
+    const { data } = supabase.storage
+        .from('productos')
+        .getPublicUrl(fileName);
+
+    return data.publicUrl;
+};
+
 
 /**
  * Obtiene todos los productos de la base de datos.
@@ -6,6 +30,8 @@ import { productModel } from "../models/productoModel.js";
  * @param {Object} resp - Respuesta HTTP.
  * @returns {Promise<Object>} JSON con { ok, msg, data }.
  */
+
+
 export const getAllProducts = async (req, resp) => {
     try {
         //llamada a bbdd
@@ -59,6 +85,7 @@ export const getAProductById = async  (req, resp) => {
     }    
 };
 
+
 /**
  * Crea un producto con los datos del cuerpo de la petición.
  * @param {Object} req - Petición HTTP (req.body: nombre obligatorio, descripcion opcional).
@@ -68,16 +95,33 @@ export const getAProductById = async  (req, resp) => {
 export const creatAproduct = async (req, resp) => {
     try { 
         //{llama la bbdd y le solicita un producto para crear id}  
-        const { nombre, descripcion } = req.body;
+        const { nombre, descripcion, precio, categoria} = req.body;
 
+        // 1. Validamos antes de subir nada a Supabase o llamar a la BBDD
         if (!nombre) {
             return resp.status(400).json({
                 ok: false,
                 msg: 'El nombre es obligatorio...'
             });
-        }        
-       
-        const nuevoProducto = await productModel.creatProduct(nombre, descripcion);              
+        }    
+
+        // 2. Si viene archivo en la petición, lo subimos a Supabase Storage
+        let imagen_url = null;
+        if (req.file) {
+            imagen_url = await uploadToSupabase(req.file);
+        }
+
+
+        // 3. Convertimos el precio (llega como texto en form-data) y guardamos en PostgreSQL
+        const precioNumerico = precio ? parseFloat(precio) : 0.00;
+        const nuevoProducto = await productModel.creatProduct(
+            nombre,
+            descripcion,
+            precioNumerico,
+            categoria || 'General',
+            imagen_url
+        );       
+                      
         return resp.status(201).json({
             ok: true,
             msg: 'Producto creado correctamente...',
@@ -95,6 +139,7 @@ export const creatAproduct = async (req, resp) => {
     }
 };
 
+
 /**
  * Actualiza un producto existente.
  * @param {Object} req - Petición HTTP (req.params.id, req.body).
@@ -105,7 +150,7 @@ export const updateProduct = async (req, resp)=> {
     try {
         //{id:1, nombre:'producto1', descripcion:'descripción de producto'}
         const { id } = req.params;
-        const { nombre, descripcion } = req.body; 
+        const { nombre, descripcion, precio, categoria } = req.body; 
         //{llama la bbdd y le solicita un producto por id}        
 
         if (!nombre || !descripcion) {
@@ -115,7 +160,7 @@ export const updateProduct = async (req, resp)=> {
             });
         }
 
-        const productoActualizado = await productModel.updateById(id, nombre, descripcion);
+        const productoActualizado = await productModel.updateById(id, nombre, descripcion, precio, categoria);
       
        
         if (!productoActualizado) {

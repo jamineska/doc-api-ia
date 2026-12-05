@@ -45,10 +45,10 @@ export const productModel = {
      * @param {string} descripcion - Descripción del producto.
      * @returns {Promise<Object>} Fila del producto creado.
      */
-    async creatProduct (nombre, descripcion) {
+    async creatProduct (nombre, descripcion, precio, categoria, imagen_url) {
         try {
             const query = productosQueries.creatAProducts;
-            const values = [nombre, descripcion];
+            const values = [nombre, descripcion, precio, categoria, imagen_url];
             const result = await pool.query (query, values);
             return result.rows[0]; // Devuelve producto recien creado
   
@@ -66,10 +66,10 @@ export const productModel = {
      * @param {string} descripcion - Nueva descripción.
      * @returns {Promise<Object|null>} Fila actualizada o null si no existe.
      */
-    async updateById (id, nombre, descripcion) {
+    async updateById (nombre, descripcion,  precio, categoria, imagen_url, id) {
         try {
             const query = productosQueries.updateAProducts;
-            const values = [nombre, descripcion, id];
+            const values = [nombre, descripcion, precio, categoria, imagen_url, id];
             const result = await pool.query (query, values);
             return result.rows[0] || null; // Devuelve el registro cambiado o nulo si ya existe
   
