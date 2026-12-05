@@ -13,7 +13,7 @@ const options = {
         info: {
             title: 'API Productos y Servicios',
             version: '1.0.0', // SemVer: MAYOR.MENOR.PARCHE
-            description: 'API REST con Node.js, Express y PostgreSQL para la gestión CRUD de productos y servicios.',
+            description: 'API REST con Node.js, Express, PostgreSQL y Supabase Storage para la gestión CRUD de productos y servicios.',
             license: {
                 name: 'ISC'
             }
@@ -29,13 +29,27 @@ const options = {
             { name: 'Servicios', description: 'Operaciones CRUD sobre servicios' }
         ],
         components: {
+            securitySchemes: {
+                bearerAuth: {
+                    type: 'http',
+                    scheme: 'bearer',
+                    bearerFormat: 'JWT'
+                }
+            },
             schemas: {
                 Producto: {
                     type: 'object',
                     properties: {
                         id: { type: 'integer', example: 1 },
-                        nombre: { type: 'string', example: 'Teclado' },
-                        descripcion: { type: 'string', example: 'Teclado mecánico USB' }
+                        nombre: { type: 'string', example: 'Teclado Mecánico RGB' },
+                        descripcion: { type: 'string', example: 'Teclado mecánico USB con switches rojos' },
+                        precio: { type: 'number', format: 'float', example: 79.99 },
+                        categoria: { type: 'string', example: 'Periféricos' },
+                        imagen_url: {
+                            type: 'string',
+                            nullable: true,
+                            example: 'https://supabase.co'
+                        }
                     }
                 },
                 Servicio: {
@@ -48,24 +62,26 @@ const options = {
                 },
                 ProductoInput: {
                     type: 'object',
-                    description: 'Cuerpo para crear un producto. La descripción es opcional.',
-                    required: ['nombre'],
+                    description: 'Cuerpo multipart/form-data para crear un producto.',
+                    required: ['nombre', 'descripcion', 'precio'],
                     properties: {
-                        nombre: { type: 'string', example: 'Teclado' },
-                        descripcion: {
-                            type: 'string',
-                            example: 'Teclado mecánico USB',
-                            description: 'Opcional en POST; si se omite se guarda "Sin descripción".'
-                        }
+                        nombre: { type: 'string', example: 'Teclado Mecánico RGB' },
+                        descripcion: { type: 'string', example: 'Teclado mecánico USB con switches rojos' },
+                        precio: { type: 'number', example: 79.99 },
+                        categoria: { type: 'string', example: 'Periféricos' },
+                        imagen: { type: 'string', format: 'binary', description: 'Archivo de imagen (JPG, PNG o WEBP, máx. 5MB)' }
                     }
                 },
                 ProductoUpdate: {
                     type: 'object',
-                    description: 'Cuerpo para actualizar un producto (nombre y descripción obligatorios).',
+                    description: 'Cuerpo multipart/form-data para actualizar un producto.',
                     required: ['nombre', 'descripcion'],
                     properties: {
-                        nombre: { type: 'string', example: 'Teclado' },
-                        descripcion: { type: 'string', example: 'Teclado mecánico USB' }
+                        nombre: { type: 'string', example: 'Teclado Mecánico RGB' },
+                        descripcion: { type: 'string', example: 'Teclado mecánico USB con switches rojos' },
+                        precio: { type: 'number', example: 89.99 },
+                        categoria: { type: 'string', example: 'Periféricos' },
+                        imagen: { type: 'string', format: 'binary', description: 'Nueva imagen opcional (JPG, PNG o WEBP, máx. 5MB)' }
                     }
                 },
                 ServicioInput: {
@@ -135,7 +151,12 @@ const options = {
                     }
                 }
             }
-        }
+        },
+        security: [
+            {
+                bearerAuth: []
+            }
+        ]
     },
     apis: [path.join(__dirname, '../router/*.js').replace(/\\/g, '/')]
 };
