@@ -85,7 +85,7 @@ routerProductos.get('/productos/:id', [
  *     requestBody:
  *       required: true
  *       content:
- *         application/json:
+ *         multipart/form-data:
  *           schema:
  *             $ref: '#/components/schemas/ProductoInput'
  *     responses:
@@ -134,7 +134,7 @@ routerProductos.post('/productos', [
  *     requestBody:
  *       required: true
  *       content:
- *         application/json:
+ *         multipart/form-data:
  *           schema:
  *             $ref: '#/components/schemas/ProductoUpdate'
  *     responses:
