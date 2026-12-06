@@ -2,9 +2,15 @@ import jwt from 'jsonwebtoken';
 
 export const validateJWT = (req, resp, next) => {
     // 1. Extraer el token de las cookies enviadas por el cliente
-    const { token } = req.cookies;
+    /*const { token } = req.cookies;*/
 
-    // 2. Si no existe la cookie, bloquear el acceso
+    // 1. Extraer el token desde la cabecera Authorization (Bearer) o desde las cookies
+    const authHeader = req.header('Authorization');
+    const token = (authHeader && authHeader.startsWith('Bearer '))
+        ? authHeader.split(' ')[1]
+        : req.cookies?.token;
+
+    // 2. Si no existe el token ni en cabecera ni en cookie, bloquear el acceso
     if (!token) {
         return resp.status(401).json({
             ok: false,
